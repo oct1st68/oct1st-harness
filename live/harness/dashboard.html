@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harness</title>
+<style>
+:root{color-scheme:light dark;--plane:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--line:#e1e0d9;
+--accent:#2a78d6;--good:#0ca30c;--warn:#fab219;--crit:#d03b3b;--track:#e6ecf5}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--card:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--muted:#898781;--line:#2c2c2a;--accent:#3987e5;--track:#202a38}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+main{max-width:72rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
+h1{font-size:1.35rem;margin:0}h2{font-size:.95rem;margin:0 0 .75rem}
+.live{color:var(--ink2)}.live b{color:var(--good)}.live.off b{color:var(--crit)}
+.pipeline{--orange:#ff4d00;--teal:#14b8a6;--pipeline-gap:.75rem;--drop:1.7rem;--return-line:#14b8a688;
+  margin-top:1rem;padding:clamp(.75rem,2.5vw,1.75rem);border-radius:24px;color:#fff;
+  background:radial-gradient(ellipse at top right,#061e1b,transparent 60%),linear-gradient(128deg,#8a2a05,#b23a10 27%,#0f6b63 86%)}
+.pipeline-kicker{margin:0 0 .25rem;font-size:.75rem;font-weight:600}
+.pipeline h2{font-size:1.5rem;margin-bottom:.8rem}
+.pipeline-diagram{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:var(--pipeline-gap);
+  padding:clamp(.75rem,2vw,1.4rem);border:1px solid #ffffff38;border-radius:18px;background:rgba(20,20,20,.82)}
+.pipeline-supervisor{grid-column:1/-1;justify-self:center;--signal:var(--orange);display:flex;align-items:center;gap:.5rem;
+  padding:.45rem .8rem;border:1px solid #ff4d0099;border-radius:99px;background:#3c1d14}
+.pipeline-signal{display:inline-block;flex:none;width:.5rem;height:.5rem;border-radius:50%;background:var(--signal)}
+.pipeline-supervisor.is-running .pipeline-signal,.pipeline-branch.is-running .pipeline-signal,.pipeline-connector i{box-shadow:0 0 .6rem var(--signal)}
+.pipeline-supervisor.is-running,.pipeline-branch.is-running .pipeline-role{border-color:var(--signal);
+  box-shadow:0 0 1rem color-mix(in srgb,var(--signal) 32%,transparent)}
+.pipeline-supervisor small,.pipeline-job{color:#c7c4bf}
+.pipeline-roles{grid-column:1/-1;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:var(--pipeline-gap);list-style:none;margin:0;padding:1.05rem 0 0}
+.pipeline-roles::before{content:"";position:absolute;top:0;left:50%;height:1.05rem;border-left:1px dashed #ffffff58}
+.pipeline-branch{--signal:var(--orange);display:grid;grid-template-rows:var(--drop) 1fr;min-width:0}
+.pipeline-branch.teal{--signal:var(--teal)}
+.pipeline-connector{position:relative;color:#ffffff38}
+.pipeline-connector::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed}
+.pipeline-connector::after{content:"";position:absolute;top:0;left:calc(var(--pipeline-gap) / -2);
+  right:calc(var(--pipeline-gap) / -2);border-top:1px dashed #ffffff58}
+.pipeline-branch:where(:first-child) .pipeline-connector::after{left:50%}
+.pipeline-branch:where(:last-child) .pipeline-connector::after{right:50%}
+.pipeline-connector i{display:none;position:absolute;z-index:1;top:0;left:50%;width:6px;height:6px;
+  border-radius:50%;background:var(--signal);transform:translate(-50%,-50%)}
+.pipeline-branch.is-running .pipeline-connector{color:var(--signal)}
+.pipeline-branch.is-running .pipeline-connector i{display:block;animation:pipeline-drop 1.5s linear infinite}
+@keyframes pipeline-drop{to{top:var(--travel,100%)}}
+.pipeline-role{min-width:0;padding:.65rem .7rem;border:1px solid #ffffff2e;border-radius:12px;background:#191b1a}
+.pipeline-role h3{display:flex;align-items:center;gap:.45rem;margin:0;font-size:.9rem}
+.pipeline-job,.pipeline-model,.pipeline-status,.pipeline-last{display:block;font-size:.75rem}
+.pipeline-job{margin-top:.2rem}
+.pipeline-model{color:#e1ded8;margin-top:.3rem}
+.pipeline-status{margin-top:.5rem;padding-top:.4rem;border-top:1px solid #ffffff21;color:#c7c4bf}
+.pipeline-branch.is-running .pipeline-status{color:#fff}
+.pipeline-last{min-height:1.45em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c7c4bf}
+.pipeline-return{grid-column:3/-1;position:relative;display:flex;justify-content:center;
+  margin:.8rem calc((100% - 2 * var(--pipeline-gap)) / 6) 0;padding-top:.4rem;
+  border-top:1px dashed var(--return-line);color:#a5e4dc;font-size:.75rem;text-align:center}
+.pipeline-return::before{content:"↑";position:absolute;bottom:100%;left:0;transform:translateX(-50%);line-height:1;font-size:1rem}
+.pipeline-return::after,.pipeline-return span::before{content:"";position:absolute;bottom:100%;height:.8rem;border-left:1px dashed var(--return-line)}
+.pipeline-return::after{right:0}.pipeline-return span::before{left:50%}
+@media (560px <= width <= 48rem){
+  .pipeline-roles{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .pipeline-branch{grid-column:span 2}
+  .pipeline-branch:first-child{grid-column:2/span 2}
+  .pipeline-branch:nth-child(2){position:relative}
+  .pipeline-branch:nth-child(2)::before{content:"";position:absolute;top:0;bottom:calc(-1 * var(--pipeline-gap));
+    left:calc(var(--pipeline-gap) / -2);border-left:1px dashed #ffffff58}
+  .pipeline-branch:nth-child(2) .pipeline-connector::after{right:50%}
+  .pipeline-branch:nth-child(3){grid-column:1/span 2}
+  .pipeline-branch:nth-child(3) .pipeline-connector::after{left:50%}
+  .pipeline-return{grid-column:1/-1}
+}
+@media (width < 560px){
+  .pipeline-diagram{--rail:1.05rem;--travel:50%;--return-width:.85rem;grid-template-columns:minmax(0,1fr)}
+  .pipeline-roles{gap:0;padding-top:.85rem;grid-template-columns:minmax(0,1fr)}
+  .pipeline-roles::before{top:.35rem;left:var(--rail);width:calc(50% - var(--rail));height:.5rem;border-top:1px dashed #ffffff58}
+  .pipeline-roles::after{content:"";position:absolute;top:0;left:50%;height:.35rem;border-left:1px dashed #ffffff58}
+  .pipeline-branch{position:relative;grid-template-columns:1.8rem minmax(0,1fr) var(--return-width);
+    grid-template-rows:1fr;padding-block:.3rem}
+  .pipeline-connector{margin-block:-.3rem}
+  .pipeline-connector::before,.pipeline-connector i{left:var(--rail)}
+  .pipeline-branch:last-child .pipeline-connector::before{bottom:50%}
+  .pipeline-branch .pipeline-connector::after{top:50%;left:var(--rail);right:0;border-color:currentColor}
+  .pipeline-branch:nth-child(n+3)::after{content:"";position:absolute;right:0;top:0;bottom:0;
+    width:var(--return-width);border-right:1px dashed var(--return-line)}
+  .pipeline-branch:nth-child(3)::after{top:50%;border-top:1px dashed var(--return-line)}
+  .pipeline-branch:nth-child(4)::before{content:"";position:absolute;right:0;top:50%;width:var(--return-width);border-top:1px dashed var(--return-line)}
+  .pipeline-branch:last-child::after{bottom:50%;border-bottom:1px dashed var(--return-line)}
+  .pipeline-branch:nth-child(3)::before{content:"‹";position:absolute;right:.55rem;top:50%;z-index:1;
+    transform:translateY(-50%);color:#a5e4dc;line-height:1;font-size:1rem}
+  .pipeline-return{grid-column:1/-1;margin:.25rem var(--return-width) 0 1.8rem;border:0;text-align:left;justify-content:flex-start}
+  .pipeline-return::before,.pipeline-return::after,.pipeline-return span::before{display:none}
+}
+@media (prefers-reduced-motion:reduce){.pipeline-branch.is-running .pipeline-connector i{animation:none;top:var(--travel,50%)}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.75rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;min-width:0}
+.tile small{color:var(--ink2);display:block}.tile strong{font-size:1.6rem;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(30rem,100%),1fr));gap:.75rem}
+.wide{grid-column:1/-1}
+.account+.account{margin-top:1rem}
+.who{display:flex;gap:.5rem;align-items:center;margin-bottom:.3rem;font-weight:600}
+.chip{font-size:.75rem;font-weight:500;color:var(--ink2);border:1px solid var(--line);border-radius:99px;padding:0 .5rem}
+.meter{display:grid;grid-template-columns:5.5rem 1fr 7.5rem 6rem;gap:.6rem;align-items:center;margin:.3rem 0;color:var(--ink2)}
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--accent);transition:width .4s}
+.num{color:var(--ink);font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:.8rem}
+tr:last-child td{border-bottom:0}
+td.cut{max-width:26rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.empty{color:var(--muted)}
+.dot{margin-right:.35rem}
+</style>
+<main>
+<header><h1>Harness</h1><span class="live" id="live"><b>●</b> đang kết nối…</span></header>
+<section class="pipeline" aria-labelledby="pipeline-title">
+  <p class="pipeline-kicker">01 / Agentic coding</p>
+  <h2 id="pipeline-title">Pipeline</h2>
+  <div class="pipeline-diagram">
+    <div class="pipeline-supervisor" id="pipeline-supervisor">
+      <span class="pipeline-signal" aria-hidden="true"></span><strong>Supervisor</strong><small>task packets</small>
+    </div>
+    <ol class="pipeline-roles" id="pipeline-roles" role="list"></ol>
+    <div class="pipeline-return"><span>lỗi → quay lại Worker</span></div>
+  </div>
+</section>
+<div class="tiles" id="tiles"></div>
+<div class="tiles" id="measure-tiles"></div>
+<div class="grid">
+<section class="card"><h2>Kết quả theo lane</h2><div class="scroll" id="lanes"></div></section>
+<section class="card"><h2>Kết quả theo model</h2><div class="scroll" id="models"></div></section>
+<section class="card"><h2>Nguyên nhân fail</h2><div class="scroll" id="causes"></div></section>
+<section class="card"><h2>Task đang chạy và blocked</h2><div class="scroll" id="tasks"></div></section>
+<section class="card wide"><h2>Đề xuất từ dữ liệu</h2><div class="scroll" id="suggestions"></div></section>
+<section class="card wide"><h2>Agent</h2><div class="scroll" id="runs"></div></section>
+<section class="card wide"><h2>Quota còn lại</h2><div id="quota"></div></section>
+<section class="card"><h2>Kết quả theo worker</h2><div class="scroll" id="workers"></div></section>
+<section class="card"><h2>Phiên terminal</h2><div class="scroll" id="sessions"></div></section>
+<section class="card wide"><h2>20 việc gần nhất</h2><div class="scroll" id="ledger"></div></section>
+<section class="card wide"><h2>Docker</h2><div class="scroll" id="docker"></div></section>
+</div>
+</main>
+<script>
+// Every value goes in through textContent: names and log lines are not trusted.
+function textNode(value) {
+  const node = new Text();
+  node.textContent = String(value);
+  return node;
+}
+function el(tag, cls, ...kids) {
+  const n = document.createElement(tag); if (cls) n.className = cls;
+  for (const k of kids) if (k !== null && k !== undefined) n.append(k instanceof Node ? k : textNode(k));
+  return n;
+}
+const drawn = {};
+function fill(id, data, build) {
+  const key = JSON.stringify(data); if (drawn[id] === key) return; drawn[id] = key;
+  document.getElementById(id).replaceChildren(...build(data));
+}
+function table(head, rows, empty, cut = -1) {
+  if (!rows.length) return [el('p', 'empty', empty)];
+  return [el('table', '', el('tr', '', ...head.map(h => el('th', '', h))),
+    ...rows.map(r => el('tr', '', ...r.map((c, i) => el('td', i === cut ? 'cut' : '', c)))))];
+}
+function mark(color, icon, text) {
+  const i = el('span', 'dot', icon); i.style.color = `var(--${color})`;
+  return el('span', '', i, text);
+}
+const STATUS = {running: ['accent', '●', 'đang chạy'], done: ['good', '✔', 'xong'], failed: ['crit', '✘', 'lỗi'], lost: ['warn', '?', 'đứt']};
+const span = s => s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m${String(s % 60).padStart(2, '0')}s`
+  : s < 86400 ? `${Math.floor(s / 3600)}h${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}` : `${Math.floor(s / 86400)}d${Math.floor(s % 86400 / 3600)}h`;
+
+const verifierModels = {agy: 'Gemini Neon', claude: 'Sonnet 5.6'};
+const pipelineSupervisor = document.getElementById('pipeline-supervisor');
+const pipelineList = document.getElementById('pipeline-roles');
+const pipelineRoles = [
+  ['Scout', 'bản đồ code → spec.md', 'worker', {agy: 'Copilot auto', codex: 'Copilot auto', claude: 'Copilot auto', pi: 'Copilot auto'}, 'orange'],
+  ['Researcher', 'tài liệu ngoài → spec.md', 'verifier', verifierModels, 'teal'],
+  ['Worker', 'code + test', 'worker', {pi: 'DeepSeek Flash', agy: 'Gemini Helium', codex: 'GPT-6.2 Sol', claude: 'Sonnet 5.6'}, 'orange'],
+  ['Reviewer', 'đọc diff', 'verifier', {agy: 'Gemini Neon', claude: 'Opus 5.6'}, 'teal'],
+  ['Verifier', 'chạy thử', 'verifier', verifierModels, 'teal'],
+].map(([name, job, source, models, color]) => {
+  const signal = el('span', 'pipeline-signal');
+  const connector = el('div', 'pipeline-connector', el('i'));
+  signal.setAttribute('aria-hidden', 'true');
+  connector.setAttribute('aria-hidden', 'true');
+  const model = el('span', 'pipeline-model', '…');
+  const status = el('span', 'pipeline-status', 'chờ');
+  const last = el('span', 'pipeline-last');
+  const card = el('div', 'pipeline-role', el('h3', '', signal, name), el('span', 'pipeline-job', job), model, status, last);
+  const branch = el('li', `pipeline-branch ${color}`, connector, card);
+  pipelineList.append(branch);
+  return {role: name.toLowerCase(), source, models, branch, model, status, last};
+});
+
+function drawPipeline(runs, engines) {
+  let anyActive = false;
+  for (const {role, source, models, branch, model, status, last} of pipelineRoles) {
+    const run = runs.find(r => r.role === role && r.status === 'running') ?? runs.find(r => r.role === role);
+    const active = run?.status === 'running';
+    anyActive ||= active;
+    const engine = engines[source];
+    branch.classList.toggle('is-running', active);
+    model.textContent = Object.hasOwn(models, engine) ? models[engine] : '…';
+    status.textContent = active ? `${STATUS.running[2]} · ${span(run.secs)}` : run ? STATUS[run.status].slice(1).join(' ') : 'chờ';
+    last.textContent = active ? run.last : '';
+  }
+  pipelineSupervisor.classList.toggle('is-running', anyActive);
+}
+
+const show = v => v === null || v === undefined ? '—' : String(v);
+const share = v => v === null || v === undefined ? '—' : `${Math.round(v * 100)}%`;
+const outcomeRow = (key, m) => [key, m.tasks, `${m.first_pass.passed}/${m.first_pass.known}`, share(m.first_pass.rate),
+  show(m.wall_time.median), m.fail_rounds.total, show(m.fail_rounds.median),
+  `${m.fallback.tasks}/${m.fallback.known}`, share(m.verified.rate), share(m.reopened.rate)];
+const outcomeHead = ['Nhóm', 'Việc', 'First-pass', 'Tỷ lệ', 'Wall median', 'Vòng fail', 'Fail median',
+  'Fallback', 'Verified', 'Reopened'];
+
+function drawMetrics(d) {
+  const m = d.metrics || {};
+  const o = m.overall || {};
+  const tasks = d.tasks || [];
+  const active = tasks.filter(t => t.active).length;
+  const blocked = tasks.filter(t => t.blocked).length;
+  fill('measure-tiles', [o, active, blocked, m.threshold], () => [
+    ['First-pass đo được', o.first_pass ? `${o.first_pass.passed}/${o.first_pass.known} · ${share(o.first_pass.rate)}` : '—'],
+    ['Wall median', o.wall_time ? show(o.wall_time.median) : '—'],
+    ['Vòng fail (tổng)', o.fail_rounds ? o.fail_rounds.total : '—'],
+    ['Verified', o.verified ? share(o.verified.rate) : '—'],
+    ['Reopened', o.reopened ? share(o.reopened.rate) : '—'],
+    ['Task đang chạy', active], ['Task blocked', blocked], ['Mẫu tối thiểu', m.threshold ?? '—'],
+  ].map(([k, v]) => el('div', 'card tile', el('small', '', k), el('strong', '', v))));
+  fill('lanes', m.by_lane || {}, g => table(outcomeHead, Object.entries(g).map(([k, v]) => outcomeRow(k, v)),
+    'Chưa có dữ liệu đo được.'));
+  fill('models', m.by_model || {}, g => table(outcomeHead, Object.entries(g).map(([k, v]) => outcomeRow(k, v)),
+    'Chưa có dữ liệu đo được.'));
+  fill('causes', o.causes || {}, c => table(['Nguyên nhân', 'Số lần'], Object.entries(c).map(([k, v]) => [k, v]),
+    'Chưa ghi nguyên nhân nào.'));
+  fill('tasks', tasks, list => table(['Task', 'Lane', 'Trạng thái', 'Chủ', 'Revision'],
+    list.map(t => [t.id, t.lane, t.blocked ? mark('crit', '⛔', 'blocked') : t.active ? mark('accent', '●', t.phase) : t.phase,
+      t.owner, t.revision]), 'Không có task nào trong state.'));
+  fill('suggestions', m.suggestions || [], list => table(['Loại', 'Đối tượng', 'Mẫu', 'Giá trị', 'Ghi chú'],
+    list.map(s => [s.kind, s.subject, `${s.samples}/${s.threshold}`, show(s.value), s.reason]),
+    'Chưa đủ mẫu để đề xuất.', 4));
+}
+
+function meter(w, now) {
+  const left = Math.max(0, 100 - w.used);
+  const state = left <= 15 ? ['crit', '⛔', 'sắp hết'] : left < 50 ? ['warn', '▲', 'dưới nửa'] : null;
+  const bar = el('i'); bar.style.width = left + '%'; if (state) bar.style.background = `var(--${state[0]})`;
+  const secs = w.resets ? Math.round(Date.parse(w.resets) / 1000 - now) : 0;
+  const value = el('span', 'num', `${left}% `); if (state) value.append(mark(state[0], state[1], state[2]));
+  return el('div', 'meter', el('span', '', w.name.replace(/ \(.*/, '')), el('div', 'bar', bar), value,
+    el('span', '', secs > 0 ? '↻ ' + span(secs) : ''));
+}
+
+function draw(d) {
+  const running = d.runs.filter(r => r.status === 'running').length;
+  drawPipeline(d.runs, d.engines);
+  drawMetrics(d);
+  fill('tiles', [running, d.engines, d.gate, d.overnight], () => [
+    ['Agent đang chạy', running], ['Worker kế tiếp', d.engines.worker || '…'], ['Verifier kế tiếp', d.engines.verifier || '…'],
+    ['Cổng giao việc', d.gate ? 'bật' : 'tắt'], ['Qua đêm', d.overnight ? 'bật' : 'tắt'],
+  ].map(([k, v]) => el('div', 'card tile', el('small', '', k), el('strong', '', v))));
+  fill('runs', d.runs, runs => table(['Trạng thái', 'Vai', 'Model', 'Thời gian', 'Đang làm'],
+    runs.map(r => [mark(...STATUS[r.status]), r.role, r.engine, span(r.secs), r.last]), 'Chưa có agent nào chạy trong 6 giờ qua.', 4));
+  fill('quota', [d.quota, Math.floor(d.now / 60)], () => d.quota === null ? [el('p', 'empty', 'Đang đọc quota…')]
+    : d.quota.map(a => el('div', 'account',
+      el('div', 'who', `${a.provider} · ${a.label}`, a.active ? el('span', 'chip', 'đang dùng') : null),
+      ...(a.windows.length ? a.windows.map(w => meter(w, d.now)) : [el('span', 'empty', 'không đọc được quota')]))));
+  fill('workers', d.workers, w => table(['Worker', 'Việc', 'Lỗi review', 'Vòng fail'],
+    Object.entries(w).map(([k, s]) => [k, s.tasks, s.findings, s.fail_rounds]), 'Chưa ghi việc nào.'));
+  fill('sessions', d.sessions, s => table(['Phiên', 'Thư mục', 'Trạng thái'],
+    s.map(x => [x.id, x.cwd, x.alive ? mark('good', '●', 'đang chạy') : mark('crit', '✘', 'đã chết')]), 'Không có phiên nào.', 1));
+  fill('ledger', d.ledger, rows => table(['Lúc', 'Worker', 'Reviewer', 'Tier', 'Kết quả', 'Nhãn', 'Ghi chú'],
+    rows.map(r => ['date', 'worker', 'reviewer', 'tier', 'verdict', 'label', 'note'].map(k => r[k] ?? '')), 'Chưa ghi việc nào.', 6));
+  fill('docker', d.docker, items => table(['Loại', 'Tên', 'Vòng đời', 'Quá hạn'],
+    items.map(i => [i.kind, i.name, i.life, i.expired ? mark('crit', '⛔', 'quá hạn') : '']), 'Không có container hay volume.'));
+}
+
+async function tick() {
+  const live = document.getElementById('live');
+  try {
+    const d = await (await fetch('/data', {cache: 'no-store', signal: AbortSignal.timeout(5000)})).json();
+    draw(d);
+    live.className = 'live';
+    live.replaceChildren(el('b', '', '●'), textNode(` trực tiếp · quota đọc ${d.quota_at ? span(Math.max(0, Math.round(d.now - d.quota_at))) + ' trước' : '…'}`));
+  } catch (e) {
+    live.className = 'live off';
+    live.replaceChildren(el('b', '', '✘'), ' mất kết nối, chạy lại: harness dashboard');
+  }
+  setTimeout(tick, 2000);
+}
+tick();
+</script>
+</html>

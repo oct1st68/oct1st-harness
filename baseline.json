@@ -1,0 +1,218 @@
+{
+  "absent": [
+    ".claude/harness/dispatch.py",
+    ".claude/harness/policy.py",
+    ".claude/harness/routing.py",
+    ".claude/harness/stats.py",
+    ".claude/harness/task_state.py",
+    ".claude/harness/worktree.py"
+  ],
+  "directories": {
+    ".agents": {
+      "mode": "0o755",
+      "resolved": ".agents",
+      "symlink": null
+    },
+    ".claude": {
+      "mode": "0o755",
+      "resolved": ".claude",
+      "symlink": null
+    },
+    ".claude/agents": {
+      "mode": "0o755",
+      "resolved": ".claude/agents",
+      "symlink": null
+    },
+    ".claude/harness": {
+      "mode": "0o755",
+      "resolved": ".claude/harness",
+      "symlink": null
+    },
+    ".claude/skills": {
+      "mode": "0o755",
+      "resolved": ".claude/skills",
+      "symlink": null
+    },
+    ".claude/skills/flow": {
+      "mode": "0o755",
+      "resolved": ".claude/skills/flow",
+      "symlink": null
+    },
+    ".claude/skills/flow/references": {
+      "mode": "0o755",
+      "resolved": ".claude/skills/flow/references",
+      "symlink": null
+    }
+  },
+  "files": {
+    ".agents/AGENTS.md": {
+      "mode": "0o644",
+      "resolved": ".agents/AGENTS.md",
+      "sha256": "e4d27bb7da227156987b1525fe06672cd1f47b9c9574b8cab5b444741e1269a1",
+      "symlink": null
+    },
+    ".claude/agents/arch.md": {
+      "mode": "0o644",
+      "resolved": ".claude/agents/arch.md",
+      "sha256": "86788debe910d6ce4750652220f4d99fac504dea9ef69f4fde66ef80394c05be",
+      "symlink": null
+    },
+    ".claude/agents/code-simplifier.md": {
+      "mode": "0o644",
+      "resolved": ".claude/agents/code-simplifier.md",
+      "sha256": "2a51e8d210580d9f66ac2ed1226c41f9374565fc275da30d7bb95f65c2cc87bb",
+      "symlink": null
+    },
+    ".claude/agents/planner.md": {
+      "mode": "0o644",
+      "resolved": ".claude/agents/planner.md",
+      "sha256": "5bcd92b8554df205390e4d2d3f90ab6f1057d8e437bd3dac36a32a36f0703d26",
+      "symlink": null
+    },
+    ".claude/agents/researcher.md": {
+      "mode": "0o644",
+      "resolved": ".claude/agents/researcher.md",
+      "sha256": "e68211d026be3c3f16fad927aee27e52fa763f2540fbaa149a32e179fa219d59",
+      "symlink": null
+    },
+    ".claude/agents/reviewer.md": {
+      "mode": "0o644",
+      "resolved": ".claude/agents/reviewer.md",
+      "sha256": "ab46a395f6ab3c5518dbece42be2528412a92da250adf8b92dfb2c0c23c7a574",
+      "symlink": null
+    },
+    ".claude/agents/scout.md": {
+      "mode": "0o644",
+      "resolved": ".claude/agents/scout.md",
+      "sha256": "997ec6d421cad0d070f7aec296680a8fa1b8106b698b1330f3290017e054d87d",
+      "symlink": null
+    },
+    ".claude/agents/verifier.md": {
+      "mode": "0o644",
+      "resolved": ".claude/agents/verifier.md",
+      "sha256": "e4784711c83482b476ceb69caafe1c1a15b211bd290a576830c9077e808c1e25",
+      "symlink": null
+    },
+    ".claude/agents/worker.md": {
+      "mode": "0o644",
+      "resolved": ".claude/agents/worker.md",
+      "sha256": "bd00e929155dd09403a8bd0ed112b7debbbf665abb29598121cab8a140e575b3",
+      "symlink": null
+    },
+    ".claude/harness/codex-herdr": {
+      "mode": "0o755",
+      "resolved": ".claude/harness/codex-herdr",
+      "sha256": "1f1dc3e1cdc0f6585a1f3173d87840ea89ade36df0fb8b80cd335a68ac9a2044",
+      "symlink": null
+    },
+    ".claude/harness/dash.py": {
+      "mode": "0o644",
+      "resolved": ".claude/harness/dash.py",
+      "sha256": "e4fcc106021531b2d8352f0843ce5c60c70c1002ff4edaa57a5e9f637ba1ca3f",
+      "symlink": null
+    },
+    ".claude/harness/dashboard.html": {
+      "mode": "0o644",
+      "resolved": ".claude/harness/dashboard.html",
+      "sha256": "3019d21c4ccca17431b8102c00bbe182a501027dc2c3bf99b291e8edb22300e9",
+      "symlink": null
+    },
+    ".claude/harness/enforce.py": {
+      "mode": "0o644",
+      "resolved": ".claude/harness/enforce.py",
+      "sha256": "cb14d730894a11040265a8f5e497d862dadafd6f0e6c213c13854e0610b4476d",
+      "symlink": null
+    },
+    ".claude/harness/gate.py": {
+      "mode": "0o644",
+      "resolved": ".claude/harness/gate.py",
+      "sha256": "a57e2359c3cf1a135a757b3bf7a7a8d337222dd2d34d116a89d03f39b24d92ce",
+      "symlink": null
+    },
+    ".claude/harness/harness.py": {
+      "mode": "0o755",
+      "resolved": ".claude/harness/harness.py",
+      "sha256": "55215015936cbd544a0d52b91c224ef41902deb9e92bde2d9e6e22140cd9dce2",
+      "symlink": null
+    },
+    ".claude/harness/herdr_role.py": {
+      "mode": "0o644",
+      "resolved": ".claude/harness/herdr_role.py",
+      "sha256": "a236fd7ae9919dc2e5034f1988a425e62d0d20516f695dc54ab2806778d25d87",
+      "symlink": null
+    },
+    ".claude/harness/lead.py": {
+      "mode": "0o644",
+      "resolved": ".claude/harness/lead.py",
+      "sha256": "a1db8ab397bd3df308aeedd6e1310c00a82a91bf302e98a0ca2fdd8d11577c9b",
+      "symlink": null
+    },
+    ".claude/harness/private-browser": {
+      "mode": "0o700",
+      "resolved": ".claude/harness/private-browser",
+      "sha256": "840c70da98938a0947cc66ebe922c6ae0722962196cf9d37588a6452853ca1e8",
+      "symlink": null
+    },
+    ".claude/harness/statusline.py": {
+      "mode": "0o644",
+      "resolved": ".claude/harness/statusline.py",
+      "sha256": "a0f126bb6b8a3e5766b15d683aaf89488abf782c09f50811ef9836239140a5ff",
+      "symlink": null
+    },
+    ".claude/harness/t.jsonl": {
+      "mode": "0o644",
+      "resolved": ".claude/harness/t.jsonl",
+      "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+      "symlink": null
+    },
+    ".claude/harness/test_harness.py": {
+      "mode": "0o644",
+      "resolved": ".claude/harness/test_harness.py",
+      "sha256": "77aef207a1acd092587776edca38c920a097e2725a3f197301fd235f6f57bfed",
+      "symlink": null
+    },
+    ".claude/harness/test_herdr_role.py": {
+      "mode": "0o644",
+      "resolved": ".claude/harness/test_herdr_role.py",
+      "sha256": "c4cc0afc174a4750d172f8f9b661559f89f78b3449e7b31076facb7213d63830",
+      "symlink": null
+    },
+    ".claude/harness/themes.py": {
+      "mode": "0o644",
+      "resolved": ".claude/harness/themes.py",
+      "sha256": "8f91b5699dadb335b7eddf520d87f11f08b08803e8b96479f8b39991eb33869a",
+      "symlink": null
+    },
+    ".claude/harness/tracker.py": {
+      "mode": "0o644",
+      "resolved": ".claude/harness/tracker.py",
+      "sha256": "197c1e7c6759eb89c72e720f27771737263c655bbd1af4b35cdd45b2f93bc056",
+      "symlink": null
+    },
+    ".claude/skills/flow/LICENSE": {
+      "mode": "0o644",
+      "resolved": ".claude/skills/flow/LICENSE",
+      "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+      "symlink": null
+    },
+    ".claude/skills/flow/SKILL.md": {
+      "mode": "0o644",
+      "resolved": ".claude/skills/flow/SKILL.md",
+      "sha256": "581c625d852b462dc388abb37325ff905cd7dc08394409cb81719ddae256de13",
+      "symlink": null
+    },
+    ".claude/skills/flow/references/external-models.md": {
+      "mode": "0o644",
+      "resolved": ".claude/skills/flow/references/external-models.md",
+      "sha256": "0fbc64232d06b0a13cb84f6efd2a53ab406446ec46007541bac05258a1548416",
+      "symlink": null
+    },
+    ".claude/skills/flow/references/herdr.md": {
+      "mode": "0o644",
+      "resolved": ".claude/skills/flow/references/herdr.md",
+      "sha256": "3c9e880c6343991b1fb9ce75671dae6942e8e7f608dac13d8046e2165184abd9",
+      "symlink": null
+    }
+  },
+  "schema": 1
+}

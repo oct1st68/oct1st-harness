@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.bak
+*.bak.*
+*.log
+state/
+live/harness/state/
+live/harness/t.jsonl
+.flow-tests-*/
+.flow-releases/
+.DS_Store

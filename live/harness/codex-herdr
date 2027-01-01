@@ -1,0 +1,26 @@
+#!/bin/bash
+self=$(realpath "$0")
+dispatcher="$HOME/.local/state/omarchy/agent-accounts/bin/codex"
+real=
+while read -r found; do
+  if ! [[ $found -ef $dispatcher || $found -ef $self ]]; then
+    real=$found
+    break
+  fi
+done < <(type -aP codex)
+[[ -n $real ]] || { echo "codex: command not found" >&2; exit 127; }
+
+if [[ -z ${CODEX_HOME:-} ]]; then
+  if [[ -n ${HC_TERMINAL_ID:-} || ${HERDR_ENV:-} == 1 ]]; then
+    case "${1:-}" in
+      login|logout|mcp|plugin|update|doctor|completion|features|app-server|remote-control|help|-h|--help|-V|--version) ;;
+      *)
+        home=$(python3 "$(dirname "$self")/harness.py" codex home)
+        [[ -n $home ]] && export CODEX_HOME=$home
+        ;;
+    esac
+  elif [[ -z ${OMARCHY_AGENT_CODEX_HOME+x} && -x $dispatcher ]]; then
+    exec "$dispatcher" "$@"
+  fi
+fi
+exec "$real" "$@"
